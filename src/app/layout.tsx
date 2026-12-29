@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import NavLinks from "@/components/NavLinks";
 import { currentProfile } from "@/lib/supabase/server";
 import { hasSupabase } from "@/lib/supabase/config";
 import "./globals.css";
@@ -22,12 +23,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="top">
           <Link href="/" className="brand">Twin Trainer<small>Arden AW-4 sheetfed press · prototype</small></Link>
           <nav aria-label="Main">
-            <Link href="/train">Train</Link>
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/scenarios">Scenario format</Link>
+            <NavLinks />
             {hasSupabase && (user
               ? <form action="/auth/signout" method="post"><button className="link">Sign out{profile?.display_name ? ` (${profile.display_name})` : ""}</button></form>
-              : <Link href="/login">Sign in</Link>)}
+              : <Link href="/login" className="navcta">Sign in</Link>)}
           </nav>
         </header>
         <main>{children}</main>

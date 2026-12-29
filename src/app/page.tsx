@@ -19,9 +19,9 @@ export default function Home() {
           <h3>Module 1 · Arden AW-4 sheetfed press</h3>
           <p className="muted">Fictional machine and draft errors while we build the real first module.</p>
           <ul>
-            <li>E-112 · Sheet late at front lays</li>
-            <li>E-207 · Main drive fault</li>
-            <li>E-305 · Guard open, but it is closed</li>
+            <li><b>E-112</b> Sheet late at front lays</li>
+            <li><b>E-207</b> Main drive fault</li>
+            <li><b>E-305</b> Guard open, but it is closed</li>
           </ul>
         </div>
       </div>

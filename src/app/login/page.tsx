@@ -34,12 +34,16 @@ export default function LoginPage() {
   return (
     <div className="band">
       <h2>Sign in</h2>
-      <p className="muted" style={{ margin: "6px 0 16px" }}>We email you a link. No password.</p>
+      <p className="muted" style={{ margin: "6px 0 20px" }}>We email you a link. No password.</p>
       <form className="form" onSubmit={submit}>
-        <label htmlFor="em"><b>Email</b></label>
-        <input id="em" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        <label htmlFor="nm"><b>Your name</b> <span className="muted">(shown to your trainer)</span></label>
-        <input id="nm" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        <div className="field">
+          <label htmlFor="em">Email</label>
+          <input id="em" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" />
+        </div>
+        <div className="field">
+          <label htmlFor="nm">Your name <span className="muted">(shown to your trainer)</span></label>
+          <input id="nm" type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="First name and last initial" />
+        </div>
         <button className="go" disabled={busy}>{busy ? "Sending…" : "Email me a sign-in link"}</button>
         {msg && <p className="muted" role="status">{msg}</p>}
       </form>

@@ -177,25 +177,36 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
               <h2>{moduleName}</h2>
               <p className="muted">Find and fix the fault. You are scored on how you think, not just whether you finish.</p>
             </div>
-            <div className="card kv">
-              {scenarios.map((s) => {
-                const b = ms.best.get(s.id);
-                return (<Fragment key={s.id}><span>{s.id} · {s.title}</span><b>{b ? `${b.score}${b.pass ? " ✓" : ""}` : "—"}</b></Fragment>);
-              })}
+            <div className="field">
+              <label htmlFor="pk">Error to work</label>
+              <select id="pk" value={pick} onChange={(e) => setPick(e.target.value)}>
+                <option value="next">Next error I have not passed</option>
+                {scenarios.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.title}</option>)}
+              </select>
             </div>
-            <p className="muted">
-              {ms.done ? <span className="pill pass">Module passed</span> : `Module passes after ${RULE.modulePassCount} different errors passed with an average of ${RULE.modulePassAvg} or more. Passed: ${ms.passed} of ${scenarios.length}.`}
-            </p>
-            {!signedIn && <p className="muted">Not signed in: results stay in this browser. <Link href="/login">Sign in</Link></p>}
-            {signedIn && displayName && <p className="muted">Training as <b>{displayName}</b></p>}
-            <label htmlFor="pk"><b>Error</b></label>
-            <select id="pk" value={pick} onChange={(e) => setPick(e.target.value)}>
-              <option value="next">Next error I have not passed</option>
-              {scenarios.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.title}</option>)}
-            </select>
             <label className="row"><input type="checkbox" checked={guided} onChange={(e) => setGuided(e.target.checked)} /> Guided run: walk me to the right spot</label>
             <button className="go" onClick={start}>Start the machine</button>
-            <p className="muted">Walk with W A S D or the arrow keys, drag to look around, or click the floor to walk there. Click any part to learn what it does. Press V for an overview of the whole floor.</p>
+            <div className="card">
+              <div className="bar spread" style={{ marginBottom: 10 }}>
+                <h3 style={{ margin: 0 }}>Your progress</h3>
+                {ms.done ? <span className="pill pass">Module passed</span> : <span className="muted">{ms.passed} of {scenarios.length} passed</span>}
+              </div>
+              <div className="kv">
+                {scenarios.map((s) => {
+                  const b = ms.best.get(s.id);
+                  return (<Fragment key={s.id}><span>{s.id} · {s.title}</span><b>{b ? `${b.score}${b.pass ? " ✓" : ""}` : "—"}</b></Fragment>);
+                })}
+              </div>
+              {!ms.done && <p className="muted" style={{ marginTop: 10 }}>The module passes after {RULE.modulePassCount} different errors are passed with an average of {RULE.modulePassAvg} or more.</p>}
+            </div>
+            {!signedIn && <p className="muted">Not signed in: results stay in this browser. <Link href="/login">Sign in</Link></p>}
+            {signedIn && displayName && <p className="muted">Training as <b>{displayName}</b></p>}
+            <div className="keys" aria-label="Controls">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk</span>
+              <span><kbd>Drag</kbd> to look around</span>
+              <span><kbd>Click</kbd> the floor to walk there, or a part to learn it</span>
+              <span><kbd>V</kbd> to switch to the overview</span>
+            </div>
           </>
         )}
 
@@ -215,14 +226,14 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
             {note && <div className="note">{note}</div>}
             {phase === "dead" ? (
               <>
-                <div className="bad"><b>Dead end.</b> {dead}</div>
+                <div className="bad" role="alert"><b>Dead end</b>{dead}</div>
                 <button className="go" onClick={() => { log({ type: "backup" }); goStep(sc, step, guided); }}>Back up and choose again</button>
               </>
             ) : (
               <>
                 <p className="prompt">{step.prompt}</p>
                 {step.type === "choice" ? (
-                  <div>{step.options.map((o) => <button key={o.id} className="opt" onClick={() => choose(o.id)}>{o.text}</button>)}</div>
+                  <div className="opts">{step.options.map((o) => <button key={o.id} className="opt" onClick={() => choose(o.id)}>{o.text}</button>)}</div>
                 ) : (
                   <>
                     <p className="muted">Walk to it and click the part. Look around the whole machine, front and back.</p>
@@ -269,7 +280,7 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
             <div className="bar">
               <button className="go" onClick={() => { setPhase("idle"); setPick("next"); setSelected(null); }}>Next error</button>
               <button className="plain" onClick={() => { setPick(sc.id); setPhase("idle"); }}>Try this one again</button>
-              <Link href="/dashboard" className="muted">See dashboard</Link>
+              <Link href="/dashboard" className="muted" style={{ marginLeft: 4 }}>See dashboard</Link>
             </div>
           </>
         )}
