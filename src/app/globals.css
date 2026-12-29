@@ -28,6 +28,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .cross::before{left:8px;top:0;width:2px;height:18px}.cross::after{top:8px;left:0;height:2px;width:18px}
 .fig.locked canvas{cursor:none}
 .arrow{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--yellow);color:var(--yink);padding:6px 14px 6px 8px;border-radius:99px;font-weight:600;font-size:14px;pointer-events:none;white-space:nowrap}
+.arrow[hidden]{display:none}
 .arrow i{display:block;width:28px;height:28px;border-radius:50%;background:var(--yink);position:relative;transition:transform .1s linear}
 .arrow i::after{content:"";position:absolute;left:9px;top:4px;border:5px solid transparent;border-bottom:12px solid var(--yellow);border-top:0}
 .arrow b{font-variant-numeric:tabular-nums}
