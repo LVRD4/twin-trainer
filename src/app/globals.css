@@ -22,6 +22,9 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .tag span{display:block;font-weight:400;opacity:.8;white-space:normal;width:max-content;max-width:240px}
 .figbar{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
 .figbar button{background:var(--panel);color:var(--ink);border:1px solid var(--line);min-width:44px}
+.viewswitch{position:absolute;top:14px;right:12px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.viewswitch button{background:transparent;color:var(--ink);min-height:38px;padding:6px 14px;border-radius:7px}
+.viewswitch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .fighelp{position:absolute;right:12px;bottom:14px;font-size:13px;color:var(--muted);text-align:right}
 .cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none}
 .cross::before,.cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}

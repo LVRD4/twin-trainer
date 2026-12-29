@@ -23,7 +23,9 @@ export type RunEvent =
   | { t: number; step: string | null; type: "backup" }
   | { t: number; step: string | null; type: "choice"; choice: string; cat: Category; skip: boolean; ok: boolean; first: boolean; ms: number }
   | { t: number; step: string | null; type: "locate"; part: string; ok: boolean; first: boolean; ms: number }
-  | { t: number; step: string | null; type: "finish"; score: number };
+  | { t: number; step: string | null; type: "finish"; score: number }
+  // switched between walking and the overview; logged for replay, not scored
+  | { t: number; step: string | null; type: "view"; view: "walk" | "overview" };
 
 export interface Metrics {
   deadEnds: number;

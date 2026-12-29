@@ -14,8 +14,8 @@ export type Prim =
   | { kind: "sphere"; part: PartId | null; r: number; pos: Vec3; color: number; emissive?: number }
   | { kind: "tube"; part: PartId | null; points: Vec3[]; radius: number; closed: boolean; color: number };
 
-/** Prims the trainer drives directly (screen colour, tower light). Only on press 1. */
-export type Role = "screen" | "lightRed" | "lightAmber" | "lightGreen";
+/** Prims the scene drives directly: screen colour and tower light (press 1 only), and room walls (cut away in overview). */
+export type Role = "screen" | "lightRed" | "lightAmber" | "lightGreen" | "wall";
 
 export interface Rect { x0: number; x1: number; z0: number; z1: number }
 
@@ -109,12 +109,12 @@ export function shopFloor(): { prims: Prim[]; blocks: Rect[] } {
   const prims: Prim[] = [...a.prims, ...b.prims];
   const WALL = 0xd6d3cb;
   prims.push(
-    { kind: "box", part: null, size: [19.4, 5, 0.2], pos: [0, 2.5, -8.8], color: WALL },
-    { kind: "box", part: null, size: [19.4, 5, 0.2], pos: [0, 2.5, 8.8], color: WALL },
-    { kind: "box", part: null, size: [0.2, 5, 17.8], pos: [-9.8, 2.5, 0], color: WALL },
-    { kind: "box", part: null, size: [0.2, 5, 17.8], pos: [9.8, 2.5, 0], color: WALL },
-    { kind: "box", part: null, size: [19.4, 1.2, 0.05], pos: [0, 0.6, -8.68], color: 0x6d7a7f },
-    { kind: "box", part: null, size: [2.4, 1.2, 0.04], pos: [6.5, 2.2, -8.66], color: 0x2f6f8f },
+    { kind: "box", part: null, size: [19.4, 5, 0.2], pos: [0, 2.5, -8.8], color: WALL, role: "wall" },
+    { kind: "box", part: null, size: [19.4, 5, 0.2], pos: [0, 2.5, 8.8], color: WALL, role: "wall" },
+    { kind: "box", part: null, size: [0.2, 5, 17.8], pos: [-9.8, 2.5, 0], color: WALL, role: "wall" },
+    { kind: "box", part: null, size: [0.2, 5, 17.8], pos: [9.8, 2.5, 0], color: WALL, role: "wall" },
+    { kind: "box", part: null, size: [19.4, 1.2, 0.05], pos: [0, 0.6, -8.68], color: 0x6d7a7f, role: "wall" },
+    { kind: "box", part: null, size: [2.4, 1.2, 0.04], pos: [6.5, 2.2, -8.66], color: 0x2f6f8f, role: "wall" },
     // tool bench
     { kind: "box", part: "bench", size: [2.0, 0.9, 0.8], pos: [-6.6, 0.45, 3.6], color: 0x7a5a3a },
     { kind: "box", part: "bench", size: [0.6, 0.3, 0.35], pos: [-6.9, 1.05, 3.6], color: 0xc4372a },

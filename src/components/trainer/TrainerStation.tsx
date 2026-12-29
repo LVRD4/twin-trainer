@@ -7,7 +7,7 @@ import type { Scenario, Step } from "@/lib/scenarios/types";
 import { computeMetrics, moduleStatus, passed, RULE, score, type Metrics, type RunEvent } from "@/lib/scoring";
 import { PARTS, PART_IDS, type PartId } from "@/lib/twin/parts";
 import { listMyRuns, saveRun, type SavedRun } from "@/lib/runs";
-import type { TwinApi, TwinVisual } from "@/components/twin/ShopFloorScene";
+import type { TwinApi, TwinVisual, View } from "@/components/twin/ShopFloorScene";
 import { padKeys } from "@/components/twin/ShopFloorScene";
 
 // three.js only runs in the browser
@@ -41,6 +41,7 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
   const [history, setHistory] = useState<SavedRun[]>([]);
   const [locked, setLocked] = useState(false);
   const [sheets, setSheets] = useState(0);
+  const [view, setView] = useState<View>("walk");
 
   const visual = useRef<TwinVisual>({ running: false, alarm: false, glowing: [], selected: null });
   const api = useRef<TwinApi | null>(null);
@@ -54,6 +55,28 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
 
   useEffect(() => { listMyRuns().then(setHistory); }, []);
   useEffect(() => { visual.current.selected = selected; }, [selected]);
+
+  const viewNow = useRef(view);
+  viewNow.current = view;
+  const switchView = useCallback((v: View) => {
+    if (v === viewNow.current) return;
+    viewNow.current = v;
+    setView(v);
+    const ph = live.current.phase;
+    if (ph !== "idle" && ph !== "done") log({ type: "view", view: v });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // V flips between walking and the overview
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (e.code !== "KeyV" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (t instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName)) return;
+      switchView(viewNow.current === "walk" ? "overview" : "walk");
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [switchView]);
 
   const log = (e: Omit<RunEvent, "t" | "step"> & Record<string, unknown>) =>
     events.current.push({ t: Date.now() - startAt.current, step: live.current.step?.id ?? null, ...e } as RunEvent);
@@ -172,7 +195,7 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
             </select>
             <label className="row"><input type="checkbox" checked={guided} onChange={(e) => setGuided(e.target.checked)} /> Guided run: walk me to the right spot</label>
             <button className="go" onClick={start}>Start the machine</button>
-            <p className="muted">Walk with W A S D or the arrow keys, drag to look around, or click the floor to walk there. Click any part to learn what it does.</p>
+            <p className="muted">Walk with W A S D or the arrow keys, drag to look around, or click the floor to walk there. Click any part to learn what it does. Press V for an overview of the whole floor.</p>
           </>
         )}
 
@@ -259,6 +282,7 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
           apiRef={api}
           arrowRef={arrow}
           selected={selected}
+          view={view}
           onPick={pickPart}
           wantsGuard={() => { const st = live.current.step; return live.current.phase === "step" && st?.type === "locate" && st.answer.includes("guard"); }}
           onLockChange={setLocked}
@@ -266,12 +290,20 @@ export default function TrainerStation({ scenarios, moduleName, signedIn, displa
         </div>
         {locked && <div className="cross" />}
         <div className="arrow" ref={arrow} hidden><i aria-hidden="true" /><span>Look here</span></div>
+        <div className="viewswitch" role="group" aria-label="View">
+          <button aria-pressed={view === "walk"} onClick={() => switchView("walk")}>Walk</button>
+          <button aria-pressed={view === "overview"} onClick={() => switchView("overview")}>Overview</button>
+        </div>
         <div className="figbar">
           <button onClick={() => api.current?.reset()}>Back to start</button>
-          <button className="finepointer" onClick={() => api.current?.lockMouse()}>Mouse-look (Esc to exit)</button>
+          {view === "walk" && <button className="finepointer" onClick={() => api.current?.lockMouse()}>Mouse-look (Esc to exit)</button>}
         </div>
-        <TouchPad />
-        <div className="fighelp">W A S D or arrows to walk · Shift to hurry · Q / E to turn<br />Drag to look · click the floor to walk there · click a part</div>
+        {view === "walk" && <TouchPad />}
+        <div className="fighelp">
+          {view === "walk"
+            ? <>W A S D or arrows to walk · Shift to hurry · Q / E to turn<br />Drag to look · click the floor to walk there · V for overview</>
+            : <>Drag to orbit · right-drag to slide · scroll to zoom<br />Click the floor to walk there · W A S D to walk · V to walk view</>}
+        </div>
       </div>
     </div>
   );
